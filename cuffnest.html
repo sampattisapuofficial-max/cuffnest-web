@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#061224">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuffnest: Blood Pressure Log</title>
+<meta name="description" content="Your blood pressure, in one place. Log in 10 seconds, see your 7-day home average, and share a clean doctor report. No account. No ads.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+h1,h2,h3,.brand,.big-bp{font-family:"Space Grotesk",Inter,sans-serif}
+:root{--navy:#061224;--navy2:#0b1a36;--blue:#2a7fe0;--orange:#ff8a00;--sky:#e8f1fe;--red:#fb2c36;--ink:#10203c;--muted:#4a5b78;--bg:#f4f7fc;--card:#fff;--line:#dbe5f3;--good:#12805c;--warn:#b7791f;--bad:#c92a2a;--radius:20px;--shadow:0 10px 30px rgba(10,31,68,.10)}
+body.dark{--ink:#eef3fb;--muted:#a9bcd8;--bg:#07142e;--card:#0e2247;--line:#22406f;--sky:#122c58;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.55}
+a{color:var(--blue)}
+header{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.bar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 20px}
+.bar img{width:46px;height:46px;border-radius:12px}
+.brand{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-right:auto}
+.brand small{display:block;font-size:13px;font-weight:600;color:#bcd3f5;letter-spacing:.2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font-size:18px;font-weight:700;cursor:pointer;text-decoration:none;min-height:54px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(27,111,224,.35)}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn-soft{background:var(--sky);color:var(--ink)}
+body.dark .btn-soft{color:#fff}
+.btn-small{padding:9px 16px;min-height:44px;font-size:16px;border-radius:11px}
+.hero{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 55%,#144a9e 100%);color:#fff;padding:56px 20px 64px}
+.hero-in{max-width:1180px;margin:auto;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+.hero h1{font-size:56px;line-height:1.05;margin:0 0 16px;letter-spacing:-1.5px}
+.hero p.lead{font-size:23px;color:#d6e5fb;margin:0 0 26px;max-width:560px}
+.trust-row{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.trust-row li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:8px 16px;border-radius:999px;font-weight:700;font-size:16px}
+.hero-card{background:#fff;color:#10203c;border-radius:26px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hero-card h2{margin:0 0 4px;font-size:19px;color:#4a5b78;text-transform:uppercase;letter-spacing:1px}
+.big-bp{font-size:74px;font-weight:800;letter-spacing:-2px;line-height:1}
+.big-bp span{font-size:24px;color:#4a5b78;font-weight:700;letter-spacing:0}
+.pill{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:800;font-size:15px}
+.pill-good{background:#d9f4e8;color:#0b5c40}.pill-elev{background:#fff3d6;color:#7a5200}.pill-high{background:#ffe3e3;color:#8f1d1d}.pill-crisis{background:#c92a2a;color:#fff}
+.hero-card .when{color:#4a5b78;margin-top:8px}
+main{max-width:1180px;margin:auto;padding:34px 20px 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);margin-bottom:24px}
+.card h2{margin:0 0 6px;font-size:28px;letter-spacing:-.5px}
+.card h3{margin:22px 0 8px;font-size:20px}
+.sub{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:700;margin:16px 0 7px;font-size:17px}
+label .hint{font-weight:500;color:var(--muted);font-size:15px}
+input[type=number],input[type=text],input[type=date],input[type=time],select,textarea{width:100%;padding:15px 16px;font-size:20px;border-radius:13px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit}
+.numrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}.numrow label{min-height:52px}
+.numrow input{background:#000!important;color:#fff!important;border:2px solid #000;font-size:34px;font-weight:800;text-align:center;padding:16px 6px;caret-color:#fff}
+.numrow input::placeholder{color:#9aa7ba;font-weight:600}
+.numrow input:focus{outline:3px solid var(--blue);outline-offset:2px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:600;margin:18px 0}
+.check input{width:26px;height:26px;margin-top:2px;accent-color:var(--blue)}
+.err{display:none;background:#ffe3e3;color:#8f1d1d;border-radius:12px;padding:13px 16px;font-weight:700;margin-top:16px}
+.err.show{display:block}
+.ok{display:none;background:#d9f4e8;color:#0b5c40;border-radius:12px;padding:13px 16px;font-weight:700;margin-top:16px}
+.ok.show{display:block}
+.crisis{display:none;background:#fff1f1;border:3px solid var(--bad);color:#5c1010;border-radius:16px;padding:20px;margin-top:18px;font-size:19px}
+.crisis.show{display:block}
+.crisis strong{font-size:22px}
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.slot{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center}
+.slot.done{border:2px solid var(--good);background:rgba(18,128,92,.08)}
+.slot .t{font-size:22px;font-weight:800}
+.slot .s{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat{background:var(--sky);border-radius:16px;padding:18px;text-align:center}
+.stat .v{font-size:36px;font-weight:800;letter-spacing:-1px}
+.stat .l{color:var(--muted);font-weight:700;font-size:15px}
+.progress{height:18px;background:var(--sky);border-radius:999px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#37b6ff);border-radius:999px;transition:width .4s}
+svg.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:20px;font-weight:700;font-size:15px;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:46px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.day{font-weight:800;font-size:19px;margin:22px 0 8px;color:var(--muted)}
+.reading{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:15px;padding:14px 18px;margin-bottom:10px;flex-wrap:wrap}
+.reading .bp{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.reading .meta{color:var(--muted);font-size:16px;margin-right:auto}
+.iconbtn{border:0;background:var(--sky);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
+body.dark .iconbtn{color:#fff}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:19px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:15px 22px;border-radius:15px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.35);z-index:99;display:flex;gap:16px;align-items:center;transition:transform .3s;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast button{background:#fff;color:var(--navy);border:0;border-radius:9px;padding:8px 15px;font-weight:800;cursor:pointer}
+.pricing{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.plan{border:2px solid var(--line);border-radius:18px;padding:24px;text-align:center;background:var(--card)}
+.plan.best{border-color:var(--blue);box-shadow:0 14px 34px rgba(27,111,224,.22);position:relative}
+.plan .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;font-size:13px;font-weight:800;padding:4px 14px;border-radius:999px;white-space:nowrap}
+.plan .price{font-size:40px;font-weight:800;letter-spacing:-1px}
+.plan ul{text-align:left;padding-left:20px;color:var(--muted);font-size:16px}
+.report-box{border:2px solid var(--line);border-radius:16px;padding:24px;background:var(--card)}
+.report-box table{width:100%;border-collapse:collapse;font-size:17px}
+.report-box th,.report-box td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.rowbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+footer{background:var(--navy);color:#c9dcf7;padding:44px 20px;margin-top:40px}
+.foot{max-width:1180px;margin:auto;display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+.foot img{width:54px;height:54px;border-radius:14px}
+.foot a{color:#fff;font-weight:700}
+.fine{font-size:15px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.hero-in,.grid{grid-template-columns:1fr}.pricing{grid-template-columns:1fr 1fr}.hero h1{font-size:42px}.big-bp{font-size:60px}}
+@media(max-width:560px){.pricing{grid-template-columns:1fr}.numrow{grid-template-columns:1fr 1fr 1fr;gap:9px}.numrow input{font-size:27px}.stats{grid-template-columns:1fr 1fr 1fr;gap:9px}.stat .v{font-size:25px}.brand small{display:none}.bar{gap:6px;padding:10px 10px}.bar img{width:34px;height:34px}.bar .btn{padding:8px 9px;font-size:13px;white-space:nowrap}.brand{font-size:18px}.toast{width:92vw;font-size:16px}.card{padding:20px}body{font-size:17px}}
+@media print{header,.hero,.noprint,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}main{padding:0}}
+html,body{overflow-x:hidden;overscroll-behavior:none;max-width:100vw}body{touch-action:pan-y;position:relative}
+.report-box{overflow:hidden;box-sizing:border-box}
+.report-box h3{font-size:24px;line-height:1.25;overflow-wrap:break-word}
+.report-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.report-summary div{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.report-summary span{display:block;font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.report-summary strong{display:block;font-size:20px;margin-top:3px;white-space:nowrap}
+.report-box table{table-layout:fixed}
+.report-box th:nth-child(1),.report-box td:nth-child(1){width:27%}
+.report-box th:nth-child(2),.report-box td:nth-child(2){width:19%}
+.report-box th:nth-child(3),.report-box td:nth-child(3){width:23%}
+.report-box th:nth-child(4),.report-box td:nth-child(4){width:14%}
+.report-box th:nth-child(5),.report-box td:nth-child(5){width:17%}
+.report-box th,.report-box td{overflow-wrap:break-word;vertical-align:top}
+@media(max-width:560px){.report-box{padding:16px}.report-box h3{font-size:21px}.report-box table{font-size:13px}.report-box th,.report-box td{padding:7px 3px}.report-summary strong{font-size:17px}.report-summary div{padding:10px}}
+@media print{@page{margin:16mm}header,.hero,footer,.noprint,main>section:not(#report),#report>h2,#report>.sub{display:none!important}body{background:#fff!important;color:#111;font-size:13pt}main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0;background:#fff}#report{margin:0}.report-box{border:2px solid #061224;border-radius:0;padding:28px;background:#fff;color:#111}.report-box h3{font-size:26pt;color:#061224;border-bottom:3px solid #fb2c36;padding-bottom:12px}.report-summary div{border-color:#cbd5e1;background:#f8fafc}.report-summary span{color:#475569}.report-box table{font-size:11.5pt}.report-box th{background:#061224;color:#fff;padding:10px 8px}.report-box td{padding:9px 8px;border-bottom:1px solid #cbd5e1;color:#111}.report-box tr:nth-child(even) td{background:#f8fafc}.report-box .fine{color:#475569;margin-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<img src="data:image/jpeg;base64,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" alt="Cuffnest logo">
+<div class="brand">Cuffnest<small>Blood Pressure Log</small></div>
+<button class="btn btn-ghost btn-small" id="darkBtn" aria-label="Toggle dark mode">🌙 Dark</button>
+<a class="btn btn-red btn-small" href="#add">+ Add reading</a>
+</div></header>
+
+<section class="hero"><div class="hero-in">
+<div>
+<h1>Your blood pressure, in one place.</h1>
+<p class="lead">Log in 10 seconds, see your 7-day home average, and walk into your doctor visit ready. No paper log. No photos of your cuff. No guessing.</p>
+<a class="btn btn-red" href="#add">Start logging free</a>
+<a class="btn btn-ghost" href="#report" style="margin-left:10px">See doctor report</a>
+<ul class="trust-row"><li>✓ No account</li><li>✓ No ads</li><li>✓ No tracking</li><li>✓ Readings stay on your device</li><li>✓ Free logging forever</li></ul>
+</div>
+<div class="hero-card" aria-label="Latest reading preview">
+<h2>Latest reading</h2>
+<div class="big-bp" id="heroBp">—/— <span>mmHg</span></div>
+<div style="margin-top:10px"><span class="pill pill-good" id="heroPill">Add your first reading</span></div>
+<div class="when" id="heroWhen">Type in the numbers from your own upper-arm cuff. Cuffnest does the averages for you.</div>
+</div>
+</div></section>
+
+<main>
+<div class="grid">
+<section class="card" id="add">
+<h2 id="formTitle">Add a reading</h2>
+<p class="sub">Sit quietly 5 minutes, feet flat, arm supported. Then type in what your cuff shows.</p>
+<form id="bpForm" novalidate>
+<div class="numrow">
+<div><label for="sys">Top number <span class="hint">systolic</span></label><input type="number" id="sys" inputmode="numeric" placeholder="120" min="40" max="300" required></div>
+<div><label for="dia">Bottom number <span class="hint">diastolic</span></label><input type="number" id="dia" inputmode="numeric" placeholder="80" min="20" max="200" required></div>
+<div><label for="pulse">Pulse <span class="hint">optional</span></label><input type="number" id="pulse" inputmode="numeric" placeholder="72" min="20" max="220"></div>
+</div>
+<div class="two">
+<div><label for="date">Date</label><input type="date" id="date" required></div>
+<div><label for="time">Time</label><input type="time" id="time" required></div>
+</div>
+<div class="two">
+<div><label for="arm">Arm</label><select id="arm"><option>Left arm</option><option>Right arm</option></select></div>
+<div><label for="note">Note <span class="hint">optional</span></label><input type="text" id="note" placeholder="After coffee, before meds…" maxlength="80"></div>
+</div>
+<label class="check"><input type="checkbox" id="irreg"> My cuff showed an irregular heartbeat symbol</label>
+<div class="err" id="formErr" role="alert"></div>
+<div class="ok" id="formOk" role="status"></div>
+<div class="crisis" id="crisisBox" role="alert"></div>
+<div class="rowbtns">
+<button class="btn btn-primary" type="submit" id="saveBtn" style="flex:1">Save reading</button>
+<button class="btn btn-soft" type="button" id="cancelEdit" style="display:none">Cancel edit</button>
+</div>
+</form>
+<h3>Today's checklist</h3>
+<div class="checklist">
+<div class="slot" id="slotMorning"><div class="t">☀️ Morning</div><div class="s" id="slotMorningS">Not logged yet</div></div>
+<div class="slot" id="slotEvening"><div class="t">🌙 Evening</div><div class="s" id="slotEveningS">Not logged yet</div></div>
+</div>
+<p class="fine">Morning and evening readings tell different stories. Two a day gives your doctor the real picture.</p>
+</section>
+
+<section class="card">
+<h2>Your averages</h2>
+<p class="sub">One reading can bounce around. Averages are what your doctor trusts.</p>
+<div class="stats">
+<div class="stat"><div class="v" id="avg7">—</div><div class="l">7-day average</div></div>
+<div class="stat"><div class="v" id="avg30">—</div><div class="l">30-day average</div></div>
+<div class="stat"><div class="v" id="avg90">—</div><div class="l">90-day average</div></div>
+</div>
+<div class="stats" style="grid-template-columns:1fr 1fr;margin-top:14px">
+<div class="stat"><div class="v" id="avgMorning">—</div><div class="l">☀️ Morning average</div></div>
+<div class="stat"><div class="v" id="avgEvening">—</div><div class="l">🌙 Evening average</div></div>
+</div>
+<h3>7-day home average</h3>
+<p class="sub" id="protocolText" style="margin-bottom:4px">Log morning and evening for 7 days. Day 1 is skipped, like doctors do it.</p>
+<div class="progress" aria-hidden="true"><i id="protocolBar" style="width:0%"></i></div>
+<div class="fine" id="protocolDays">0 of 7 days logged</div>
+<h3>Trend</h3>
+<div id="chartWrap"><div class="empty">Your trend chart shows up after 2 readings.</div></div>
+<div class="legend"><span><span class="dot" style="background:#e63946"></span>Top number</span><span><span class="dot" style="background:#1b6fe0"></span>Bottom number</span></div>
+<p class="fine" style="margin-top:16px">Categories are general information only, not a diagnosis. Normal is under 120/80. Elevated is 120–129 and under 80. High is 130/80 or more. Talk to your doctor about your numbers.</p>
+</section>
+</div>
+
+<section class="card">
+<h2>History</h2>
+<p class="sub">Every reading, newest first. Export or delete your data anytime. It's yours.</p>
+<div class="filters" role="group" aria-label="Filter readings">
+<button class="chip on" data-filter="all">All</button>
+<button class="chip" data-filter="morning">☀️ Morning</button>
+<button class="chip" data-filter="evening">🌙 Evening</button>
+<button class="chip" data-filter="high">High readings</button>
+</div>
+<div id="history"></div>
+</section>
+
+<section class="card" id="report">
+<h2>Doctor report</h2>
+<p class="sub">Your doctor does not want 40 readings. They want one clean average. Print this or copy it before your visit.</p>
+<div class="report-box" id="reportBox"></div>
+<div class="rowbtns noprint">
+<button class="btn btn-primary" id="printBtn">🖨 Print / save PDF</button>
+<button class="btn btn-soft" id="copyBtn">Copy text report</button>
+<button class="btn btn-soft" id="csvBtn">Export CSV</button>
+</div>
+</section>
+
+<section class="card noprint">
+<h2>Your data, your call</h2>
+<p class="sub">Readings stay on this device. No account, no ads, no tracking. Back up before you switch phones.</p>
+<div class="rowbtns" style="margin-top:0">
+<button class="btn btn-soft" id="backupBtn">Download backup</button>
+<button class="btn btn-soft" id="importBtn">Import backup</button>
+<input type="file" id="importFile" accept="application/json" class="sr" aria-label="Import backup file">
+<button class="btn btn-soft" id="sampleBtn">Load sample readings</button>
+<button class="btn btn-soft" id="deleteAllBtn" style="color:var(--bad)">Delete all data</button>
+</div>
+<div class="ok" id="dataOk" role="status"></div>
+<div class="err" id="dataErr" role="alert"></div>
+</section>
+
+<section class="card noprint">
+<h2>Simple, honest pricing</h2>
+<p class="sub">Free logging forever. Plus adds the polished doctor PDF, CSV export and backup tools in the mobile apps. iOS and Android coming soon.</p>
+<div class="pricing">
+<div class="plan"><h3>Free</h3><div class="price">$0</div><p class="sub">forever</p><ul><li>Unlimited logging</li><li>7-day home average</li><li>Morning/evening checklist</li><li>Text doctor report</li></ul></div>
+<div class="plan best"><span class="tag">Most popular</span><h3>Plus yearly</h3><div class="price">$29.99</div><p class="sub">per year, 7-day free trial</p><ul><li>Doctor PDF report</li><li>CSV export</li><li>Backup tools</li><li>Cancel anytime</li></ul></div>
+<div class="plan"><h3>Plus monthly</h3><div class="price">$4.99</div><p class="sub">per month</p><ul><li>Everything in Plus</li><li>Cancel anytime</li></ul></div>
+<div class="plan"><h3>Plus lifetime</h3><div class="price">$49.99</div><p class="sub">one time</p><ul><li>Everything in Plus</li><li>Pay once, keep it</li></ul></div>
+</div>
+<p class="fine" style="margin-top:18px">Subscriptions renew automatically unless canceled. Cancel anytime in your App Store or Google Play account settings. No surprise charges, no dark patterns.</p>
+</section>
+
+<section class="card noprint">
+<h2>Straight talk</h2>
+<p>Cuffnest is a logbook, not a medical device. You type in readings from your own upper-arm cuff. <strong>This app does not measure blood pressure, and it does not diagnose or treat anything.</strong></p>
+<p>If a reading is over 180/120, sit quietly and recheck. If it stays that high, contact your doctor or get care right away. <strong>Call 911</strong> for chest pain, trouble breathing, weakness or numbness, trouble speaking, vision changes, or a severe headache.</p>
+</section>
+</main>
+
+<footer><div class="foot">
+<img src="data:image/jpeg;base64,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" alt="Cuffnest logo">
+<div style="margin-right:auto"><strong style="color:#fff;font-size:20px">Cuffnest</strong><br>Your blood pressure, in one place.<br>Smart Pulse Oy, Espoo, Finland</div>
+<div><a href="https://smartpulse.fi/cuffnest-privacy.html">Privacy</a> · <a href="https://smartpulse.fi/cuffnest-terms.html">Terms</a> · <a href="https://smartpulse.fi/cuffnest-support.html">Support</a></div>
+</div></footer>
+
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+"use strict";
+const KEY="cuffnest.readings.v1",DARK="cuffnest.dark";
+let readings=[],filter="all",editingId=null,lastDeleted=null,toastTimer=null;
+const $=id=>document.getElementById(id);
+function load(){try{readings=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(readings))readings=[]}catch(e){readings=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(readings))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function pad(n){return String(n).padStart(2,"0")}
+function fmtDate(d){return pad(d.getMonth()+1)+"/"+pad(d.getDate())+"/"+d.getFullYear()}
+function fmtTime(d){let h=d.getHours(),m=pad(d.getMinutes()),ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m+" "+ap}
+function isMorning(r){return new Date(r.ts).getHours()<12}
+function category(s,d){if(s>180||d>120)return["Very high","pill-crisis"];if(s>=130||d>=80)return["High","pill-high"];if(s>=120)return["Elevated","pill-elev"];return["Normal","pill-good"]}
+function avg(list){if(!list.length)return null;const s=list.reduce((a,r)=>a+r.sys,0)/list.length,d=list.reduce((a,r)=>a+r.dia,0)/list.length;return[Math.round(s),Math.round(d)]}
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return d.getTime()}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function sorted(){return[...readings].sort((a,b)=>b.ts-a.ts)}
+function showToast(msg,undoFn){$("toastText").textContent=msg;$("toastUndo").style.display=undoFn?"":"none";$("toastUndo").onclick=()=>{if(undoFn)undoFn();hideToast()};$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6000)}
+function hideToast(){$("toast").classList.remove("show")}
+
+function render(){
+ const list=sorted(),latest=list[0];
+ if(latest){const[cat,cls]=category(latest.sys,latest.dia);const d=new Date(latest.ts);
+  $("heroBp").innerHTML=latest.sys+"/"+latest.dia+" <span>mmHg</span>";
+  $("heroPill").textContent=cat;$("heroPill").className="pill "+cls;
+  $("heroWhen").textContent=fmtDate(d)+" at "+fmtTime(d)+(latest.pulse?" · Pulse "+latest.pulse:"")+" · "+latest.arm;
+ }else{$("heroBp").innerHTML="—/— <span>mmHg</span>";$("heroPill").textContent="Add your first reading";$("heroPill").className="pill pill-good";$("heroWhen").textContent="Type in the numbers from your own upper-arm cuff. Cuffnest does the averages for you."}
+ const today=new Date().toDateString();
+ const mToday=list.some(r=>new Date(r.ts).toDateString()===today&&isMorning(r));
+ const eToday=list.some(r=>new Date(r.ts).toDateString()===today&&!isMorning(r));
+ $("slotMorning").classList.toggle("done",mToday);$("slotMorningS").textContent=mToday?"✓ Logged today":"Not logged yet";
+ $("slotEvening").classList.toggle("done",eToday);$("slotEveningS").textContent=eToday?"✓ Logged today":"Not logged yet";
+ const setAvg=(id,arr)=>{const a=avg(arr);$(id).textContent=a?a[0]+"/"+a[1]:"—"};
+ setAvg("avg7",list.filter(r=>r.ts>=daysAgo(7)));setAvg("avg30",list.filter(r=>r.ts>=daysAgo(30)));setAvg("avg90",list.filter(r=>r.ts>=daysAgo(90)));
+ setAvg("avgMorning",list.filter(isMorning));setAvg("avgEvening",list.filter(r=>!isMorning(r)));
+ // 7-day protocol: distinct days in last 7 days, drop earliest day, need >=3 distinct days
+ const byDay={};list.filter(r=>r.ts>=daysAgo(7)).forEach(r=>{const k=new Date(r.ts).toDateString();(byDay[k]=byDay[k]||[]).push(r)});
+ const dayKeys=Object.keys(byDay).sort((a,b)=>new Date(a)-new Date(b));
+ $("protocolBar").style.width=Math.min(100,dayKeys.length/7*100)+"%";
+ $("protocolDays").textContent=Math.min(7,dayKeys.length)+" of 7 days logged";
+ if(dayKeys.length>=3){const rest=dayKeys.slice(1).flatMap(k=>byDay[k]);const a=avg(rest);
+  $("protocolText").innerHTML="Your 7-day home average so far: <strong>"+a[0]+"/"+a[1]+" mmHg</strong> (day 1 skipped, "+rest.length+" readings).";
+ }else{$("protocolText").textContent="Log morning and evening for 7 days. Day 1 is skipped, like doctors do it. Your home average appears after 3 days."}
+ renderChart(list);renderHistory(list);renderReport(list);
+}
+function renderChart(list){
+ const pts=[...list].sort((a,b)=>a.ts-b.ts).slice(-30);
+ if(pts.length<2){$("chartWrap").innerHTML='<div class="empty">Your trend chart shows up after 2 readings.</div>';return}
+ const W=640,H=240,P=38,vals=pts.flatMap(r=>[r.sys,r.dia]);
+ let lo=Math.min(...vals)-10,hi=Math.max(...vals)+10;lo=Math.max(0,Math.floor(lo/10)*10);hi=Math.ceil(hi/10)*10;
+ const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v-lo)*(H-2*P)/(hi-lo);
+ const line=(k,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linejoin="round" points="'+pts.map((r,i)=>x(i).toFixed(1)+","+y(r[k]).toFixed(1)).join(" ")+'"/>'+pts.map((r,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(r[k]).toFixed(1)+'" r="4.5" fill="'+c+'"/>').join("");
+ let grid="";for(let v=lo;v<=hi;v+=20){grid+='<line x1="'+P+'" y1="'+y(v)+'" x2="'+(W-P)+'" y2="'+y(v)+'" stroke="currentColor" opacity=".12"/><text x="2" y="'+(y(v)+5)+'" font-size="13" fill="currentColor" opacity=".6">'+v+'</text>'}
+ $("chartWrap").innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Blood pressure trend chart, last '+pts.length+' readings">'+grid+line("sys","#e63946")+line("dia","#1b6fe0")+'</svg>';
+}
+function renderHistory(list){
+ let show=list;
+ if(filter==="morning")show=list.filter(isMorning);
+ if(filter==="evening")show=list.filter(r=>!isMorning(r));
+ if(filter==="high")show=list.filter(r=>r.sys>=130||r.dia>=80);
+ if(!show.length){$("history").innerHTML='<div class="empty">'+(list.length?"No readings match this filter.":"No readings yet. Add your first one above, or load sample readings to look around.")+'</div>';return}
+ let html="",lastDay="";
+ show.forEach(r=>{const d=new Date(r.ts),day=fmtDate(d);const[cat,cls]=category(r.sys,r.dia);
+  if(day!==lastDay){html+='<div class="day">'+day+'</div>';lastDay=day}
+  html+='<div class="reading"><div class="bp">'+r.sys+"/"+r.dia+'</div><span class="pill '+cls+'">'+cat+'</span><div class="meta">'+fmtTime(d)+(r.pulse?" · Pulse "+r.pulse:"")+" · "+esc(r.arm)+(r.irreg?" · ⚠ irregular heartbeat":"")+(r.note?"<br>"+esc(r.note):"")+'</div>'
+  +'<button class="iconbtn" data-edit="'+r.id+'">Edit</button><button class="iconbtn" data-del="'+r.id+'" aria-label="Delete reading '+r.sys+"/"+r.dia+'">Delete</button></div>'});
+ $("history").innerHTML=html;
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>startEdit(b.dataset.edit));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteReading(b.dataset.del));
+}
+function reportText(list){
+ const a7=avg(list.filter(r=>r.ts>=daysAgo(7))),a30=avg(list.filter(r=>r.ts>=daysAgo(30)));
+ const am=avg(list.filter(isMorning)),pm=avg(list.filter(r=>!isMorning(r)));
+ const lines=["Cuffnest Blood Pressure Report","Generated "+fmtDate(new Date())+" at "+fmtTime(new Date()),"",
+ "7-day average: "+(a7?a7[0]+"/"+a7[1]+" mmHg":"not enough readings"),
+ "30-day average: "+(a30?a30[0]+"/"+a30[1]+" mmHg":"not enough readings"),
+ "Morning average: "+(am?am[0]+"/"+am[1]+" mmHg":"—"),
+ "Evening average: "+(pm?pm[0]+"/"+pm[1]+" mmHg":"—"),"","Recent readings:"];
+ list.slice(0,20).forEach(r=>{const d=new Date(r.ts);lines.push(fmtDate(d)+" "+fmtTime(d)+"  "+r.sys+"/"+r.dia+" mmHg"+(r.pulse?"  pulse "+r.pulse:"")+"  "+r.arm+(r.irreg?"  irregular heartbeat":"")+(r.note?"  "+r.note:""))});
+ lines.push("","Manual home cuff readings logged by patient. General information only, not a diagnosis.");
+ return lines.join("\n");
+}
+function renderReport(list){
+ if(!list.length){$("reportBox").innerHTML='<div class="empty">Add readings and your doctor report builds itself here.</div>';return}
+ const a7=avg(list.filter(r=>r.ts>=daysAgo(7))),a30=avg(list.filter(r=>r.ts>=daysAgo(30)));
+ const am=avg(list.filter(isMorning)),pm=avg(list.filter(r=>!isMorning(r)));
+ const f=a=>a?a[0]+"/"+a[1]+" mmHg":"—";
+ let rows=list.slice(0,10).map(r=>{const d=new Date(r.ts);return"<tr><td>"+fmtDate(d)+"</td><td>"+fmtTime(d)+"</td><td><strong>"+r.sys+"/"+r.dia+"</strong></td><td>"+(r.pulse||"—")+"</td><td>"+esc(r.arm)+(r.irreg?" ⚠":"")+"</td></tr>"}).join("");
+ $("reportBox").innerHTML="<h3 style='margin-top:0'>Blood pressure report · "+fmtDate(new Date())+"</h3>"
+ +"<div class='report-summary'><div><span>7-day average</span><strong>"+f(a7)+"</strong></div><div><span>30-day average</span><strong>"+f(a30)+"</strong></div><div><span>Morning</span><strong>"+f(am)+"</strong></div><div><span>Evening</span><strong>"+f(pm)+"</strong></div></div>"
+ +"<table><thead><tr><th>Date</th><th>Time</th><th>Reading</th><th>Pulse</th><th>Arm</th></tr></thead><tbody>"+rows+"</tbody></table>"
+ +"<p class='fine'>Manual home cuff readings logged by patient. General information only, not a diagnosis.</p>";
+}
+function startEdit(id){
+ const r=readings.find(x=>x.id===id);if(!r)return;editingId=id;
+ const d=new Date(r.ts);
+ $("sys").value=r.sys;$("dia").value=r.dia;$("pulse").value=r.pulse||"";
+ $("date").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+ $("time").value=pad(d.getHours())+":"+pad(d.getMinutes());
+ $("arm").value=r.arm;$("note").value=r.note||"";$("irreg").checked=!!r.irreg;
+ $("formTitle").textContent="Edit reading";$("saveBtn").textContent="Save changes";$("cancelEdit").style.display="";
+ if($("add").scrollIntoView)$("add").scrollIntoView({behavior:"smooth"});$("sys").focus();
+}
+function resetForm(){
+ editingId=null;$("bpForm").reset();setNow();
+ $("formTitle").textContent="Add a reading";$("saveBtn").textContent="Save reading";$("cancelEdit").style.display="none";
+ $("formErr").classList.remove("show");$("crisisBox").classList.remove("show");
+}
+function deleteReading(id){
+ const i=readings.findIndex(r=>r.id===id);if(i<0)return;
+ lastDeleted=readings[i];readings.splice(i,1);save();render();
+ showToast("Reading deleted.",()=>{readings.push(lastDeleted);save();render()});
+}
+function setNow(){const d=new Date();$("date").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());$("time").value=pad(d.getHours())+":"+pad(d.getMinutes())}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function dataMsg(ok,msg){const el=$(ok?"dataOk":"dataErr");$(ok?"dataErr":"dataOk").classList.remove("show");el.textContent=msg;el.classList.add("show")}
+
+$("bpForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const sys=parseInt($("sys").value,10),dia=parseInt($("dia").value,10);
+ const pulse=$("pulse").value?parseInt($("pulse").value,10):null;
+ const err=$("formErr");err.classList.remove("show");$("formOk").classList.remove("show");
+ const fail=m=>{err.textContent=m;err.classList.add("show")};
+ if(!sys||!dia)return fail("Enter both numbers from your cuff: top and bottom.");
+ if(sys<40||sys>300)return fail("Top number looks off. It is usually between 70 and 250.");
+ if(dia<20||dia>200)return fail("Bottom number looks off. It is usually between 40 and 150.");
+ if(dia>=sys)return fail("Bottom number should be lower than the top number. Check your cuff and try again.");
+ if(pulse!==null&&(pulse<20||pulse>220))return fail("Pulse looks off. Leave it blank if your cuff did not show one.");
+ if(!$("date").value||!$("time").value)return fail("Pick the date and time of this reading.");
+ const ts=new Date($("date").value+"T"+$("time").value).getTime();
+ if(isNaN(ts))return fail("That date or time does not look right.");
+ if(ts>Date.now()+5*60000)return fail("That time is in the future. Check the date and time.");
+ const rec={id:editingId||uid(),sys,dia,pulse,ts,arm:$("arm").value,note:$("note").value.trim(),irreg:$("irreg").checked};
+ if(editingId){const i=readings.findIndex(r=>r.id===editingId);readings[i]=rec}else readings.push(rec);
+ save();const wasEdit=!!editingId;resetForm();render();
+ const ok=$("formOk");ok.textContent=wasEdit?"✓ Reading updated.":"✓ Saved "+sys+"/"+dia+". Nice work keeping track.";ok.classList.add("show");
+ if(sys>180||dia>120){const c=$("crisisBox");
+  c.innerHTML="<strong>This reading is very high.</strong><br>Sit quietly for 5 minutes and recheck. If it is still over 180/120, contact your doctor or get care right away.<br><strong>Call 911</strong> for chest pain, trouble breathing, weakness or numbness, trouble speaking, vision changes, or a severe headache.";
+  c.classList.add("show");if(c.scrollIntoView)c.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+});
+$("cancelEdit").onclick=resetForm;
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("on",x===b));renderHistory(sorted())});
+$("printBtn").onclick=()=>window.print();
+$("copyBtn").onclick=async()=>{const t=reportText(sorted());
+ try{await navigator.clipboard.writeText(t);showToast("Doctor report copied. Paste it anywhere.")}
+ catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();showToast("Doctor report copied.")}};
+$("csvBtn").onclick=()=>{const rows=[["Date","Time","Top (systolic)","Bottom (diastolic)","Pulse","Arm","Irregular heartbeat","Note"]];
+ sorted().forEach(r=>{const d=new Date(r.ts);rows.push([fmtDate(d),fmtTime(d),r.sys,r.dia,r.pulse||"",r.arm,r.irreg?"yes":"",(r.note||"").replace(/"/g,'""')])});
+ download("cuffnest-readings.csv",rows.map(r=>r.map(c=>'"'+c+'"').join(",")).join("\n"),"text/csv");showToast("CSV downloaded.")};
+$("backupBtn").onclick=()=>{download("cuffnest-backup.json",JSON.stringify({app:"Cuffnest",version:1,exported:new Date().toISOString(),readings},null,2),"application/json");showToast("Backup downloaded. Keep it somewhere safe.")};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{try{const data=JSON.parse(t);const arr=Array.isArray(data)?data:data.readings;
+  if(!Array.isArray(arr))throw new Error("bad");
+  const clean=arr.filter(r=>r&&Number.isFinite(r.sys)&&Number.isFinite(r.dia)&&Number.isFinite(r.ts)&&r.sys>=40&&r.sys<=300&&r.dia>=20&&r.dia<=200&&r.dia<r.sys&&r.ts<=Date.now()+5*60000)
+   .map(r=>({id:String(r.id||uid()),sys:Math.round(r.sys),dia:Math.round(r.dia),pulse:r.pulse?Math.round(r.pulse):null,ts:r.ts,arm:r.arm==="Right arm"?"Right arm":"Left arm",note:String(r.note||"").slice(0,80),irreg:!!r.irreg}));
+  if(!clean.length)throw new Error("empty");
+  const ids=new Set(readings.map(r=>r.id));let added=0;
+  clean.forEach(r=>{if(!ids.has(r.id)){readings.push(r);added++}});
+  save();render();dataMsg(true,"✓ Imported "+added+" reading"+(added===1?"":"s")+". Duplicates were skipped.");
+ }catch(err){dataMsg(false,"That file does not look like a Cuffnest backup. Nothing was changed.")}
+ e.target.value=""});
+});
+$("sampleBtn").onclick=()=>{
+ const now=Date.now(),samples=[];
+ const vals=[[138,88,74],[134,86,72],[142,90,76],[131,84,70],[129,82,69],[136,87,73],[128,81,68],[126,80,67],[133,85,71],[127,80,66],[124,79,65],[125,78,64]];
+ vals.forEach((v,i)=>{const d=new Date(now-(11-i)*12*3600000);d.setHours(i%2?19:8,i%2?15:5,0,0);
+  if(d.getTime()>now-3600000)d.setDate(d.getDate()-1);
+  samples.push({id:uid()+i,sys:v[0],dia:v[1],pulse:v[2],ts:d.getTime(),arm:"Left arm",note:"Sample reading",irreg:false})});
+ readings=readings.concat(samples);save();render();
+ showToast("Sample readings loaded. Delete them anytime in History.",()=>{const ids=new Set(samples.map(s=>s.id));readings=readings.filter(r=>!ids.has(r.id));save();render()});
+};
+$("deleteAllBtn").onclick=()=>{
+ if(!readings.length){dataMsg(false,"There is nothing to delete yet.");return}
+ if(!confirm("Delete ALL "+readings.length+" readings from this device? This cannot be undone. Download a backup first if you want to keep them."))return;
+ const backup=readings;readings=[];save();render();
+ showToast("All readings deleted.",()=>{readings=backup;save();render()});
+};
+$("darkBtn").onclick=()=>{const on=document.body.classList.toggle("dark");localStorage.setItem(DARK,on?"1":"0");$("darkBtn").textContent=on?"☀️ Light":"🌙 Dark"};
+if(localStorage.getItem(DARK)==="1"||(localStorage.getItem(DARK)===null&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)){document.body.classList.add("dark");$("darkBtn").textContent="☀️ Light"}
+load();setNow();render();
+</script>
+</body>
+</html>
