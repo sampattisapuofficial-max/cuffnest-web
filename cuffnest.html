@@ -110,7 +110,23 @@ footer{background:var(--navy);color:#c9dcf7;padding:44px 20px;margin-top:40px}
 @media(max-width:900px){.hero-in,.grid{grid-template-columns:1fr}.pricing{grid-template-columns:1fr 1fr}.hero h1{font-size:42px}.big-bp{font-size:60px}}
 @media(max-width:560px){.pricing{grid-template-columns:1fr}.numrow{grid-template-columns:1fr 1fr 1fr;gap:9px}.numrow input{font-size:27px}.stats{grid-template-columns:1fr 1fr 1fr;gap:9px}.stat .v{font-size:25px}.brand small{display:none}.bar{gap:6px;padding:10px 10px}.bar img{width:34px;height:34px}.bar .btn{padding:8px 9px;font-size:13px;white-space:nowrap}.brand{font-size:18px}.toast{width:92vw;font-size:16px}.card{padding:20px}body{font-size:17px}}
 @media print{header,.hero,.noprint,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}main{padding:0}}
-html,body{overflow-x:hidden;overscroll-behavior:none;max-width:100vw}body{touch-action:pan-y;position:relative}</style>
+html,body{overflow-x:hidden;overscroll-behavior:none;max-width:100vw}body{touch-action:pan-y;position:relative}
+.report-box{overflow:hidden;box-sizing:border-box}
+.report-box h3{font-size:24px;line-height:1.25;overflow-wrap:break-word}
+.report-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.report-summary div{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.report-summary span{display:block;font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.report-summary strong{display:block;font-size:20px;margin-top:3px;white-space:nowrap}
+.report-box table{table-layout:fixed}
+.report-box th:nth-child(1),.report-box td:nth-child(1){width:27%}
+.report-box th:nth-child(2),.report-box td:nth-child(2){width:19%}
+.report-box th:nth-child(3),.report-box td:nth-child(3){width:23%}
+.report-box th:nth-child(4),.report-box td:nth-child(4){width:14%}
+.report-box th:nth-child(5),.report-box td:nth-child(5){width:17%}
+.report-box th,.report-box td{overflow-wrap:break-word;vertical-align:top}
+@media(max-width:560px){.report-box{padding:16px}.report-box h3{font-size:21px}.report-box table{font-size:13px}.report-box th,.report-box td{padding:7px 3px}.report-summary strong{font-size:17px}.report-summary div{padding:10px}}
+@media print{@page{margin:16mm}header,.hero,footer,.noprint,main>section:not(#report),#report>h2,#report>.sub{display:none!important}body{background:#fff!important;color:#111;font-size:13pt}main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0;background:#fff}#report{margin:0}.report-box{border:2px solid #061224;border-radius:0;padding:28px;background:#fff;color:#111}.report-box h3{font-size:26pt;color:#061224;border-bottom:3px solid #fb2c36;padding-bottom:12px}.report-summary div{border-color:#cbd5e1;background:#f8fafc}.report-summary span{color:#475569}.report-box table{font-size:11.5pt}.report-box th{background:#061224;color:#fff;padding:10px 8px}.report-box td{padding:9px 8px;border-bottom:1px solid #cbd5e1;color:#111}.report-box tr:nth-child(even) td{background:#f8fafc}.report-box .fine{color:#475569;margin-top:18px}}
+</style>
 </head>
 <body>
 <header><div class="bar">
@@ -348,7 +364,7 @@ function renderReport(list){
  const f=a=>a?a[0]+"/"+a[1]+" mmHg":"—";
  let rows=list.slice(0,10).map(r=>{const d=new Date(r.ts);return"<tr><td>"+fmtDate(d)+"</td><td>"+fmtTime(d)+"</td><td><strong>"+r.sys+"/"+r.dia+"</strong></td><td>"+(r.pulse||"—")+"</td><td>"+esc(r.arm)+(r.irreg?" ⚠":"")+"</td></tr>"}).join("");
  $("reportBox").innerHTML="<h3 style='margin-top:0'>Blood pressure report · "+fmtDate(new Date())+"</h3>"
- +"<p><strong>7-day average:</strong> "+f(a7)+" &nbsp; <strong>30-day average:</strong> "+f(a30)+"<br><strong>Morning:</strong> "+f(am)+" &nbsp; <strong>Evening:</strong> "+f(pm)+"</p>"
+ +"<div class='report-summary'><div><span>7-day average</span><strong>"+f(a7)+"</strong></div><div><span>30-day average</span><strong>"+f(a30)+"</strong></div><div><span>Morning</span><strong>"+f(am)+"</strong></div><div><span>Evening</span><strong>"+f(pm)+"</strong></div></div>"
  +"<table><thead><tr><th>Date</th><th>Time</th><th>Reading</th><th>Pulse</th><th>Arm</th></tr></thead><tbody>"+rows+"</tbody></table>"
  +"<p class='fine'>Manual home cuff readings logged by patient. General information only, not a diagnosis.</p>";
 }
